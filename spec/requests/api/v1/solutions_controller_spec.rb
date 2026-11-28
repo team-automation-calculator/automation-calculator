@@ -117,6 +117,36 @@ RSpec.describe API::V1::SolutionsController, type: :request do
       end
     end
 
+    describe '.create with costs of 0' do
+      before do
+        v1_post "/api/automation_scenarios/#{automation_scenario.id}/solutions",
+                params: { name: 'free', initial_cost: 0, iteration_cost: 0 }
+      end
+
+      it_behaves_like 'a correct solution response' do
+        let(:expected_status) { :created }
+        let(:solution_attributes) do
+          { display_name: 'free', initial_cost: 0, iteration_cost: 0 }
+        end
+      end
+    end
+
+    describe '.create with a negative cost' do
+      def create_negative
+        v1_post "/api/automation_scenarios/#{automation_scenario.id}/solutions",
+                params: { initial_cost: -1, iteration_cost: 0 }
+      end
+
+      it 'does not create a solution' do
+        expect { create_negative }.not_to change(Solution, :count)
+      end
+
+      it 'returns 422' do
+        create_negative
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
     context 'when working with a scenario' do
       describe '.show' do
         context 'when working with a correct solution' do
@@ -165,6 +195,19 @@ RSpec.describe API::V1::SolutionsController, type: :request do
               initial_cost: 20,
               iteration_cost: 30
             }
+          end
+        end
+      end
+
+      describe '.update with costs of 0' do
+        before do
+          v1_put "/api/solutions/#{solution.id}",
+                 params: { initial_cost: 0, iteration_cost: 0 }
+        end
+
+        it_behaves_like 'a correct solution response' do
+          let(:solution_attributes) do
+            { id: solution.id, initial_cost: 0, iteration_cost: 0 }
           end
         end
       end

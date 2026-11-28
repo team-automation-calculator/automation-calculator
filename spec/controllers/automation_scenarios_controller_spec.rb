@@ -185,6 +185,30 @@ RSpec.describe AutomationScenariosController, type: :controller do
         its(:cost) { is_expected.to eq 5 + 6 * 11 }
       end
     end
+
+    context 'with a solution that costs 0' do
+      subject { Solution.last }
+
+      let(:params) do
+        {
+          id: automation_scenario.id,
+          automation_scenario: {
+            solutions_attributes: [{ initial_cost: '0', iteration_cost: '0' }]
+          }
+        }
+      end
+
+      it 'creates a solution' do
+        expect { update_put }.to change(Solution, :count).by(1)
+      end
+
+      context 'when inspecting the solution attributes' do
+        before { update_put }
+
+        its(:initial_cost) { is_expected.to eq 0 }
+        its(:iteration_cost) { is_expected.to eq 0 }
+      end
+    end
   end
 
   describe 'DELETE #destroy' do

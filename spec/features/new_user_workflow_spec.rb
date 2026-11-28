@@ -80,4 +80,26 @@ RSpec.describe 'New user workflow', type: :feature do
       )
     end
   end
+
+  context 'when create a solution that costs 0' do
+    before do
+      visit_visitor_path
+
+      fill_in 'automation_scenario_solutions_attributes_0_initial_cost',
+              with: 0
+      fill_in 'automation_scenario_solutions_attributes_0_iteration_cost',
+              with: 0
+      click_button 'Update Automation Scenario'
+    end
+
+    let(:last_solution) { AutomationScenario.last.solutions.last }
+
+    it 'saves the solution with both costs at 0' do
+      expect(last_solution).to have_attributes(initial_cost: 0, iteration_cost: 0)
+    end
+
+    it 'shows the solution in the form' do
+      expect(page).to have_text("#{last_solution.display_name}:")
+    end
+  end
 end

@@ -17,10 +17,12 @@
       "description": "Solution Name"
     },
     "initial_cost": {
-      "type": "number"
+      "type": "number",
+      "minimum": 0
     },
     "iteration_cost": {
-      "type": "number"
+      "type": "number",
+      "minimum": 0
     }
   }
 }
