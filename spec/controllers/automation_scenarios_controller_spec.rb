@@ -202,6 +202,13 @@ RSpec.describe AutomationScenariosController, type: :controller do
       expect(flash[:notice]).to start_with('Deleted')
     end
 
+    it 'logs the deletion by owner id' do
+      allow(Rails.logger).to receive(:info)
+      destroy_delete
+      expect(Rails.logger).to have_received(:info)
+        .with(/\AScenario deleted: scenario=#{automation_scenario.id} visitor=#{visitor.id} ip=/)
+    end
+
     it 'deletes model' do
       destroy_delete
       expect { AutomationScenario.find(automation_scenario.id) }
@@ -216,7 +223,15 @@ RSpec.describe AutomationScenariosController, type: :controller do
   end
 
   describe 'POST #archive' do
-    before { post :archive, params: { id: automation_scenario.id } }
+    before do
+      allow(Rails.logger).to receive(:info)
+      post :archive, params: { id: automation_scenario.id }
+    end
+
+    it 'logs the archive by owner id' do
+      expect(Rails.logger).to have_received(:info)
+        .with(/\AScenario archived: scenario=#{automation_scenario.id} visitor=#{visitor.id} ip=/)
+    end
 
     it 'archives the scenario' do
       expect(automation_scenario.reload).to be_archived
@@ -236,7 +251,15 @@ RSpec.describe AutomationScenariosController, type: :controller do
       create(:automation_scenario, :archived, owner: visitor)
     end
 
-    before { post :unarchive, params: { id: automation_scenario.id } }
+    before do
+      allow(Rails.logger).to receive(:info)
+      post :unarchive, params: { id: automation_scenario.id }
+    end
+
+    it 'logs the unarchive by owner id' do
+      expect(Rails.logger).to have_received(:info)
+        .with(/\AScenario unarchived: scenario=#{automation_scenario.id} visitor=#{visitor.id} ip=/)
+    end
 
     it 'restores the scenario' do
       expect(automation_scenario.reload).not_to be_archived

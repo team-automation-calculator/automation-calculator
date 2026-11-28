@@ -22,7 +22,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_000000) do
     t.integer "iteration_count", default: 10
     t.string "name"
     t.datetime "archived_at"
-    t.index ["archived_at"], name: "index_automation_scenarios_on_archived_at"
     t.index ["owner_type", "owner_id"], name: "index_automation_scenarios_on_owner_type_and_owner_id"
   end
 

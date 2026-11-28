@@ -1,4 +1,6 @@
 class AutomationScenariosController < ApplicationController
+  include ScenarioEventLogging
+
   # Notices name the scenario. The flash lives in the cookie-stored session
   # (4 KB) and names have no length limit, so the name is shortened.
   NOTICE_NAME_LENGTH = 60
@@ -32,18 +34,21 @@ class AutomationScenariosController < ApplicationController
 
   def destroy
     @automation_scenario.destroy!
+    log_scenario_event('deleted')
     redirect_to automation_scenarios_path,
                 notice: scenario_notice('Deleted')
   end
 
   def archive
     @automation_scenario.archive!
+    log_scenario_event('archived')
     redirect_to automation_scenarios_path,
                 notice: scenario_notice('Archived')
   end
 
   def unarchive
     @automation_scenario.unarchive!
+    log_scenario_event('unarchived')
     redirect_to automation_scenarios_path,
                 notice: scenario_notice('Restored')
   end
@@ -56,7 +61,7 @@ class AutomationScenariosController < ApplicationController
   end
 
   def owned_scenarios
-    AutomationScenario.where(owner: current_user_or_visitor)
+    current_user_or_visitor.automation_scenarios
   end
 
   def creation_params

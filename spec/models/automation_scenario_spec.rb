@@ -47,6 +47,12 @@ RSpec.describe AutomationScenario, type: :model do
         expect(automation_scenario.reload.archived_at).to eq archived_time
       end
 
+      it 'keeps the original archived_at when already archived' do
+        original = archived_scenario.archived_at
+        archived_scenario.archive!(at: archived_time)
+        expect(archived_scenario.reload.archived_at).to eq original
+      end
+
       it 'defaults archived_at to the current time' do
         automation_scenario.archive!
         expect(automation_scenario.reload.archived_at)

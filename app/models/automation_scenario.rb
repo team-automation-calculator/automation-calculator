@@ -17,7 +17,10 @@ class AutomationScenario < ApplicationRecord
     archived_at.present?
   end
 
+  # Archiving an archived scenario keeps its original archived_at.
   def archive!(at: Time.current)
+    return if archived?
+
     update!(archived_at: at)
   end
 
