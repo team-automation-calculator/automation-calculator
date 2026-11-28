@@ -3,7 +3,7 @@
 .container
   .row
     - @automation_scenarios.each do |automation_scenario|
-      .col-4
+      .col-4.mb-3.automation-scenario
         %h4= link_to automation_scenario.display_name, automation_scenario, data: { turbolinks: false }
         .row
           .col Iteration Count:
@@ -11,6 +11,28 @@
         .row
           .col Solutions Count:
           .col= automation_scenario.solutions.count
+        .mt-2
+          = render 'actions', automation_scenario: automation_scenario
+
+- if @archived_scenarios.any?
+  .container.archived-scenarios
+    %h4.my-4
+      = link_to "Archived Scenarios (#{@archived_scenarios.size})", '#archivedScenarios',
+        data: { toggle: 'collapse' }, role: 'button',
+        'aria-expanded': 'false', 'aria-controls': 'archivedScenarios'
+    #archivedScenarios.collapse
+      %table.table
+        %thead
+          %tr
+            %th{scope: :col} Name
+            %th{scope: :col} Archived
+            %th{scope: :col}
+        %tbody
+          - @archived_scenarios.each do |automation_scenario|
+            %tr.archived-scenario
+              %td= link_to automation_scenario.display_name, automation_scenario, data: { turbolinks: false }
+              %td= l automation_scenario.archived_at.to_date, format: :long
+              %td.text-right= render 'actions', automation_scenario: automation_scenario
 
 .container
   %h4.my-4 A New Automation Scenario

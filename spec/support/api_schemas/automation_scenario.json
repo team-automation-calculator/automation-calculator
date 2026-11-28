@@ -2,7 +2,7 @@
   "id": "file:/automation_scenario.json#",
   "$schema": "http://json-schema.org/draft-04/schema#",
   "type": "object",
-  "required": ["id", "iteration_count", "display_name"],
+  "required": ["id", "iteration_count", "display_name", "archived", "archived_at"],
   "properties": {
     "id": {
       "type": "number",
@@ -15,6 +15,14 @@
     "display_name": {
       "type": "string",
       "description": "Automation Scenario Name"
+    },
+    "archived": {
+      "type": "boolean",
+      "description": "Whether the scenario is archived (hidden from the default list)"
+    },
+    "archived_at": {
+      "type": ["string", "null"],
+      "description": "When the scenario was archived (ISO 8601), or null when active"
     }
   }
 }

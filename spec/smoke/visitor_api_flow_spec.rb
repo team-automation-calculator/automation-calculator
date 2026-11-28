@@ -69,6 +69,50 @@ RSpec.describe 'Visitor API flow', :smoke do
     end
   end
 
+  describe 'archive and delete' do
+    let(:scenario_id) do
+      create_smoke_scenario(name: 'smoke-archive', iteration_count: 10)
+    end
+    let(:scenario_path) { "/api/automation_scenarios/#{scenario_id}" }
+
+    def listed_ids(query = '')
+      path = "/api/automation_scenarios#{query}"
+      JSON.parse(smoke_v1_get(path, token: token).body).map { |s| s['id'] }
+    end
+
+    def archive_scenario!
+      response = smoke_v1_post("#{scenario_path}/archive", token: token)
+      msg = "Expected 200 archiving, got #{response.code}: #{response.body}"
+      expect(response.code.to_i).to eq(200), msg
+      response
+    end
+
+    it 'returns a valid archived scenario body' do
+      body = archive_scenario!.body
+      validate_schema!('automation_scenario.json', body)
+      expect(JSON.parse(body)['archived']).to be(true)
+    end
+
+    it 'moves an archived scenario from the default list to archived=true' do
+      archive_scenario!
+      expect(listed_ids).not_to include(scenario_id)
+      expect(listed_ids('?archived=true')).to include(scenario_id)
+    end
+
+    it 'restores a scenario on unarchive' do
+      archive_scenario!
+      response = smoke_v1_post("#{scenario_path}/unarchive", token: token)
+      expect(response.code.to_i).to eq(200)
+      expect(listed_ids).to include(scenario_id)
+    end
+
+    it 'deletes a scenario' do
+      response = smoke_v1_delete(scenario_path, token: token)
+      expect(response.code.to_i).to eq(200)
+      expect(smoke_v1_get(scenario_path, token: token).code.to_i).to eq(404)
+    end
+  end
+
   describe 'break-even math' do
     # manual:    $10 upfront, $10/iteration -> cost(n) = 10 + 10n
     # automated: $90 upfront, $2/iteration  -> cost(n) = 90 + 2n

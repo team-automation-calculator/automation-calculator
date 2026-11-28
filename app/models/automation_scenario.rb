@@ -10,6 +10,21 @@ class AutomationScenario < ApplicationRecord
     attributes[:initial_cost].blank? || attributes[:iteration_cost].blank?
   }
 
+  scope :active, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+
+  def archived?
+    archived_at.present?
+  end
+
+  def archive!(at: Time.current)
+    update!(archived_at: at)
+  end
+
+  def unarchive!
+    update!(archived_at: nil)
+  end
+
   def display_name
     name.presence || "Automation Scenario ##{id}"
   end
@@ -32,4 +47,5 @@ end
 #  updated_at      :datetime         not null
 #  iteration_count :integer          default(10)
 #  name            :string
+#  archived_at     :datetime
 #

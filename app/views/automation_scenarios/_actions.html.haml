@@ -1,0 +1,11 @@
+-# Archive (or restore) and delete buttons for one scenario. Delete is
+-# permanent, so rails-ujs asks for confirmation first (data-confirm).
+- if automation_scenario.archived?
+  = button_to 'Unarchive', unarchive_automation_scenario_path(automation_scenario),
+    class: 'btn btn-sm btn-outline-secondary', form_class: 'd-inline'
+- else
+  = button_to 'Archive', archive_automation_scenario_path(automation_scenario),
+    class: 'btn btn-sm btn-outline-secondary', form_class: 'd-inline'
+= button_to 'Delete', automation_scenario_path(automation_scenario), method: :delete,
+  class: 'btn btn-sm btn-outline-danger', form_class: 'd-inline',
+  data: { confirm: "Permanently delete \"#{automation_scenario.display_name}\" and its solutions? This cannot be undone." }

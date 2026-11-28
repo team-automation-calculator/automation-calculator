@@ -1,10 +1,10 @@
 class AutomationScenariosController < ApplicationController
   before_action :authenticate_user_or_visitor!
-  before_action :set_scenario, only: %i[show update destroy]
+  before_action :set_scenario, only: %i[show update destroy archive unarchive]
 
   def index
-    @automation_scenarios =
-      AutomationScenario.where(owner: current_user_or_visitor)
+    @automation_scenarios = owned_scenarios.active.order(:id)
+    @archived_scenarios = owned_scenarios.archived.order(archived_at: :desc)
   end
 
   def create
@@ -27,10 +27,28 @@ class AutomationScenariosController < ApplicationController
   end
 
   def destroy
-    @automation_scenario.destroy
+    @automation_scenario.destroy!
+    redirect_to automation_scenarios_path,
+                notice: "Deleted \"#{@automation_scenario.display_name}\"."
+  end
+
+  def archive
+    @automation_scenario.archive!
+    redirect_to automation_scenarios_path,
+                notice: "Archived \"#{@automation_scenario.display_name}\"."
+  end
+
+  def unarchive
+    @automation_scenario.unarchive!
+    redirect_to automation_scenarios_path,
+                notice: "Restored \"#{@automation_scenario.display_name}\"."
   end
 
   private
+
+  def owned_scenarios
+    AutomationScenario.where(owner: current_user_or_visitor)
+  end
 
   def creation_params
     params.require(:automation_scenario)
@@ -45,7 +63,6 @@ class AutomationScenariosController < ApplicationController
   end
 
   def set_scenario
-    @automation_scenario =
-      AutomationScenario.where(owner: current_user_or_visitor).find(params[:id])
+    @automation_scenario = owned_scenarios.find(params[:id])
   end
 end

@@ -42,6 +42,24 @@ RSpec.describe API::V1::AutomationScenariosController, type: :request do
 
         it_behaves_like 'an unauthenticated api request'
       end
+
+      describe '.archive' do
+        before do
+          v1_post "/api/automation_scenarios/#{automation_scenario.id}/archive"
+        end
+
+        it_behaves_like 'an unauthenticated api request'
+      end
+
+      describe '.unarchive' do
+        before do
+          v1_post(
+            "/api/automation_scenarios/#{automation_scenario.id}/unarchive"
+          )
+        end
+
+        it_behaves_like 'an unauthenticated api request'
+      end
     end
   end
 
@@ -147,6 +165,70 @@ RSpec.describe API::V1::AutomationScenariosController, type: :request do
         it { expect(response.headers['Access-Token']).to be_blank }
         it { expect(response).to have_http_status(:ok) }
         it { expect(response.body).to be_blank }
+      end
+
+      describe '.archive' do
+        before do
+          v1_post "/api/automation_scenarios/#{automation_scenario.id}/archive"
+        end
+
+        it_behaves_like 'a correct automation scenario response' do
+          let(:scenario_attributes) do
+            { id: automation_scenario.id, archived: true }
+          end
+        end
+
+        it { expect(json_response['archived_at']).to be_present }
+        it { expect(automation_scenario.reload).to be_archived }
+      end
+
+      describe '.unarchive' do
+        before do
+          automation_scenario.archive!
+          v1_post(
+            "/api/automation_scenarios/#{automation_scenario.id}/unarchive"
+          )
+        end
+
+        it_behaves_like 'a correct automation scenario response' do
+          let(:scenario_attributes) do
+            { id: automation_scenario.id, archived: false, archived_at: nil }
+          end
+        end
+
+        it { expect(automation_scenario.reload).not_to be_archived }
+      end
+
+      describe '.archive of another owner\'s scenario' do
+        let(:other_scenario) { create :automation_scenario }
+
+        before do
+          v1_post "/api/automation_scenarios/#{other_scenario.id}/archive"
+        end
+
+        it { expect(response).to have_http_status(:not_found) }
+        it { expect(other_scenario.reload).not_to be_archived }
+      end
+
+      describe '.index with an archived scenario' do
+        let!(:archived_scenario) do
+          create :automation_scenario, :archived, owner: current_member
+        end
+
+        it 'lists only active scenarios by default' do
+          v1_get '/api/automation_scenarios'
+          expect(json_response.pluck('id')).to eq [automation_scenario.id]
+        end
+
+        it 'lists only archived scenarios with archived=true' do
+          v1_get '/api/automation_scenarios?archived=true'
+          expect(json_response.pluck('id')).to eq [archived_scenario.id]
+        end
+
+        it 'matches the list schema with archived=true' do
+          v1_get '/api/automation_scenarios?archived=true'
+          expect(response).to match_json_schema('automation_scenarios')
+        end
       end
 
       describe '.differences' do
