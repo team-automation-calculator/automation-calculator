@@ -68,6 +68,20 @@ RSpec.describe 'Archiving and deleting scenarios', type: :feature do
     end
   end
 
+  # The notice names the scenario and travels in the cookie-stored session
+  # (4 KB); names have no length limit, so it must be truncated.
+  context 'when the scenario name is longer than the session cookie' do
+    before do
+      scenario.update!(name: "Long #{'x' * 5000}")
+      visit automation_scenarios_path
+      within('.automation-scenario', text: 'Long') { click_on 'Archive' }
+    end
+
+    it 'archives it and shows a shortened notice' do
+      expect(page).to have_text('Archived "Long xxx')
+    end
+  end
+
   context 'when deleting from the scenario page' do
     before do
       click_on 'Weekly report'
