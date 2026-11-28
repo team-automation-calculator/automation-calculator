@@ -2,9 +2,9 @@ class Solution < ApplicationRecord
   belongs_to :automation_scenario
 
   validates :initial_cost,
-            numericality: { only_integer: true, greater_than: 0 }
+            numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :iteration_cost,
-            numericality: { only_integer: true, greater_than: 0 }
+            numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   delegate :iteration_count, to: :automation_scenario
 

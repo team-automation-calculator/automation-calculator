@@ -11,11 +11,17 @@ RSpec.describe Solution, type: :model do
     specify do
       expect(subject)
         .to validate_numericality_of(:iteration_cost)
-        .is_greater_than(0)
+        .is_greater_than_or_equal_to(0)
     end
 
     specify do
-      expect(subject).to validate_numericality_of(:initial_cost).is_greater_than(0)
+      expect(subject)
+        .to validate_numericality_of(:initial_cost)
+        .is_greater_than_or_equal_to(0)
+    end
+
+    it 'accepts 0 for both costs' do
+      expect(build(:solution, initial_cost: 0, iteration_cost: 0)).to be_valid
     end
   end
 end

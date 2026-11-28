@@ -70,18 +70,17 @@ RSpec.describe 'Visitor API flow', :smoke do
   end
 
   describe 'break-even math' do
-    # manual:    $10 upfront, $10/iteration -> cost(n) = 10 + 10n
-    # automated: $90 upfront, $2/iteration  -> cost(n) = 90 + 2n
-    # intersection: 10 + 10n = 90 + 2n -> n = 10, cost = 110
-    # Solution#initial_cost has a `greater_than: 0` validation, so the
-    # manual scenario uses 10 rather than 0.
+    # manual:    $0 upfront, $10/iteration -> cost(n) = 0 + 10n
+    # automated: $80 upfront, $0/iteration -> cost(n) = 80 + 0n
+    # intersection: 10n = 80 -> n = 8, cost = 80
+    # Each solution has one cost of 0, which the API accepts.
     let(:scenario_id) do
       create_smoke_scenario(name: 'smoke-math', iteration_count: 100)
     end
 
     before do
-      create_smoke_solution(scenario_id, initial_cost: 10, iteration_cost: 10)
-      create_smoke_solution(scenario_id, initial_cost: 90, iteration_cost: 2)
+      create_smoke_solution(scenario_id, initial_cost: 0, iteration_cost: 10)
+      create_smoke_solution(scenario_id, initial_cost: 80, iteration_cost: 0)
     end
 
     it 'returns a 200 from the intersections endpoint' do
@@ -115,8 +114,8 @@ RSpec.describe 'Visitor API flow', :smoke do
       # intersection is [x, y] where x=iteration, y=cost
       point = intersections.first&.fetch('intersection')
       expect(point).not_to be_nil, 'Expected at least one intersection'
-      expect(point[0].to_f).to be_within(0.01).of(10.0)
-      expect(point[1].to_f).to be_within(0.01).of(110.0)
+      expect(point[0].to_f).to be_within(0.01).of(8.0)
+      expect(point[1].to_f).to be_within(0.01).of(80.0)
     end
   end
 end

@@ -32,13 +32,13 @@
                 .col-4
                   = s.label :initial_cost, class: 'control-label'
                 .col-8
-                  = s.number_field :initial_cost, class: 'form-control'
+                  = s.number_field :initial_cost, min: 0, class: 'form-control'
             .form-group
               .row
                 .col-4
                   = s.label :iteration_cost, class: 'control-label'
                 .col-8
-                  = s.number_field :iteration_cost, class: 'form-control'
+                  = s.number_field :iteration_cost, min: 0, class: 'form-control'
         .actions
           = f.submit 'Update Automation Scenario', class: 'btn btn-primary'
     .col-8
