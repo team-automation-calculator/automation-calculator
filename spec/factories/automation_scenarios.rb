@@ -3,6 +3,10 @@ FactoryBot.define do
     owner { create(:visitor) }
     iteration_count { 10 }
     name { Faker::Lorem.sentence }
+
+    trait :archived do
+      archived_at { 1.day.ago }
+    end
   end
 end
 
@@ -17,4 +21,5 @@ end
 #  updated_at      :datetime         not null
 #  iteration_count :integer          default(10)
 #  name            :string
+#  archived_at     :datetime
 #

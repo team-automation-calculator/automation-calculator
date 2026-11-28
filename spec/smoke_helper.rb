@@ -71,6 +71,13 @@ module SmokeHttp
     smoke_http(uri).request(req)
   end
 
+  def smoke_v1_delete(path, token: nil)
+    uri = URI("#{BASE_URL}#{path}")
+    req = Net::HTTP::Delete.new(uri.request_uri, V1_HEADERS)
+    req['Access-Token'] = token if token
+    smoke_http(uri).request(req)
+  end
+
   def create_smoke_scenario(attrs)
     path = '/api/automation_scenarios'
     response = smoke_v1_post(path, body: attrs, token: token)

@@ -2,6 +2,8 @@
   Automation Scenario
   - if @automation_scenario.name.present?
     = "\"#{@automation_scenario.name}\""
+  - if @automation_scenario.archived?
+    %span.badge.badge-secondary Archived
 .container
   .row
     .col-4
@@ -41,6 +43,8 @@
                   = s.number_field :iteration_cost, class: 'form-control'
         .actions
           = f.submit 'Update Automation Scenario', class: 'btn btn-primary'
+      .scenario-actions.mt-3
+        = render 'actions', automation_scenario: @automation_scenario
     .col-8
       #solutionsChart
       .solution-combinations

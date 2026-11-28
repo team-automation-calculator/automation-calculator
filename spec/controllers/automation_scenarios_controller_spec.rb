@@ -192,15 +192,85 @@ RSpec.describe AutomationScenariosController, type: :controller do
       delete :destroy, params: { id: automation_scenario.id }
     end
 
-    it 'returns http success' do
+    it 'redirects to the scenarios list' do
       destroy_delete
-      expect(response).to be_successful
+      expect(response).to redirect_to(automation_scenarios_path)
+    end
+
+    it 'sets a notice' do
+      destroy_delete
+      expect(flash[:notice]).to start_with('Deleted')
+    end
+
+    it 'logs the deletion by owner id' do
+      allow(Rails.logger).to receive(:info)
+      destroy_delete
+      expect(Rails.logger).to have_received(:info)
+        .with(/\AScenario deleted: scenario=#{automation_scenario.id} visitor=#{visitor.id} ip=/)
     end
 
     it 'deletes model' do
       destroy_delete
       expect { AutomationScenario.find(automation_scenario.id) }
         .to raise_error(ActiveRecord::RecordNotFound)
+    end
+
+    it 'does not delete another owner\'s scenario' do
+      other_scenario = create(:automation_scenario)
+      expect { delete :destroy, params: { id: other_scenario.id } }
+        .to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
+  describe 'POST #archive' do
+    before do
+      allow(Rails.logger).to receive(:info)
+      post :archive, params: { id: automation_scenario.id }
+    end
+
+    it 'logs the archive by owner id' do
+      expect(Rails.logger).to have_received(:info)
+        .with(/\AScenario archived: scenario=#{automation_scenario.id} visitor=#{visitor.id} ip=/)
+    end
+
+    it 'archives the scenario' do
+      expect(automation_scenario.reload).to be_archived
+    end
+
+    it 'redirects to the scenarios list' do
+      expect(response).to redirect_to(automation_scenarios_path)
+    end
+
+    it 'sets a notice' do
+      expect(flash[:notice]).to start_with('Archived')
+    end
+  end
+
+  describe 'POST #unarchive' do
+    let(:automation_scenario) do
+      create(:automation_scenario, :archived, owner: visitor)
+    end
+
+    before do
+      allow(Rails.logger).to receive(:info)
+      post :unarchive, params: { id: automation_scenario.id }
+    end
+
+    it 'logs the unarchive by owner id' do
+      expect(Rails.logger).to have_received(:info)
+        .with(/\AScenario unarchived: scenario=#{automation_scenario.id} visitor=#{visitor.id} ip=/)
+    end
+
+    it 'restores the scenario' do
+      expect(automation_scenario.reload).not_to be_archived
+    end
+
+    it 'redirects to the scenarios list' do
+      expect(response).to redirect_to(automation_scenarios_path)
+    end
+
+    it 'sets a notice' do
+      expect(flash[:notice]).to start_with('Restored')
     end
   end
 

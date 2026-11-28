@@ -15,6 +15,8 @@ Rails.application.routes.draw do
         member do
           get 'intersections'
           get 'differences'
+          post 'archive'
+          post 'unarchive'
         end
         resources :solutions, shallow: true
       end
@@ -40,7 +42,12 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :automation_scenarios
+  resources :automation_scenarios do
+    member do
+      post :archive
+      post :unarchive
+    end
+  end
   resource :visitor, only: %i[show create]
 
   get '/health', to: 'health_check#health', defaults: { format: 'json' }
